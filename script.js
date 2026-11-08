@@ -2367,6 +2367,7 @@ function showDashboard() {
     beatSlots = [null, null, null, null, null];
     beatCompleted = false;
     puzzleCleanup();
+    qsStop();
     setView('view-dashboard');
 }
 
@@ -2785,7 +2786,7 @@ function bcClear() {
 
 function showShop() { setView('view-shop'); renderShop(); }
 function setView(id) {
-    ['view-dashboard', 'view-map', 'view-shop', 'view-beatmaker-menu', 'view-beatmaker-game', 'view-puzzle', 'view-coordenadas', 'view-batallaNaval'].forEach(v => document.getElementById(v).style.display = 'none');
+    ['view-dashboard', 'view-map', 'view-shop', 'view-beatmaker-menu', 'view-beatmaker-game', 'view-puzzle', 'view-coordenadas', 'view-batallaNaval', 'view-quiensoy'].forEach(v => document.getElementById(v).style.display = 'none');
     document.getElementById(id).style.display = 'block';
 }
 
@@ -4539,4 +4540,151 @@ function bnUnhover() {
     document.querySelectorAll('#bnEnemyGrid .bn-cell').forEach(cell => {
         cell.classList.remove('bn-hl-col', 'bn-hl-row', 'bn-hl-cross');
     });
+}
+
+// ==========================================
+// ¿QUIÉN SOY? (se juega inclinando el teléfono)
+// ==========================================
+const QS_CATS = {
+    animales:   { name: '🐾 Animales',   words: ['León','Elefante','Jirafa','Pingüino','Delfín','Mono','Cocodrilo','Perro','Gato','Tortuga','Águila','Tiburón','Canguro','Oso','Caballo','Vaca','Cebra','Pulpo','Mariposa','Conejo'] },
+    comidas:    { name: '🍕 Comidas',    words: ['Pizza','Hamburguesa','Helado','Empanada','Milanesa','Choclo','Banana','Chocolate','Tostada','Sopa','Papas fritas','Sandía','Pochoclo','Asado','Fideos','Alfajor','Manzana','Tarta','Dulce de leche','Medialuna'] },
+    profesiones:{ name: '👷 Profesiones',words: ['Bombero','Doctor','Maestra','Astronauta','Cocinero','Policía','Piloto','Dentista','Pintor','Cantante','Futbolista','Veterinario','Mago','Granjero','Detective','Payaso','Carpintero','Científico','Cartero','Fotógrafo'] },
+    personajes: { name: '🦸 Personajes', words: ['Spider-Man','Mickey Mouse','Mario Bros','Pikachu','Superman','Batman','Elsa','Shrek','Homero Simpson','Bob Esponja','Harry Potter','Woody','Goku','Sonic','Messi','Minion','Buzz Lightyear','Peppa Pig','Dora','Doraemon'] }
+};
+const QS_TIME = 60;
+let qs = { cat: null, deck: [], word: '', ok: 0, pass: 0, left: QS_TIME, timer: null, lock: false, listening: false, sensor: false, flipSign: 1, running: false, neutral: true };
+
+function openQuienSoy() {
+    setView('view-quiensoy');
+    qsStop();
+    qsMenu();
+}
+
+function qsMenu() {
+    document.body.classList.remove('qs-fullscreen');
+    document.getElementById('qsArea').innerHTML = `
+        <div class="qs-box">
+            <p class="qs-help">📱 Poné el teléfono <b>en la frente</b> (pantalla hacia los demás, de costado) y tus amigos te dan pistas.<br><br>
+            ⬇️ <b>Inclinar hacia abajo</b> = ¡Acerté!<br>⬆️ <b>Inclinar hacia arriba</b> = Paso</p>
+            <div class="qs-cats">
+                ${Object.entries(QS_CATS).map(([k, c]) => `<button class="mc-btn" onclick="qsStart('${k}')">${c.name}</button>`).join('')}
+            </div>
+        </div>`;
+}
+
+async function qsAskSensor() {
+    try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            const r = await DeviceMotionEvent.requestPermission();
+            if (r !== 'granted') return false;
+            qs.flipSign = -1; // iOS invierte el signo del eje Z respecto de Android
+        } else {
+            qs.flipSign = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? -1 : 1;
+        }
+        return typeof DeviceMotionEvent !== 'undefined';
+    } catch (e) { return false; }
+}
+
+async function qsStart(cat) {
+    qs.sensor = await qsAskSensor();
+    qs.cat = cat;
+    qs.deck = [...QS_CATS[cat].words].sort(() => Math.random() - 0.5);
+    qs.ok = 0; qs.pass = 0; qs.left = QS_TIME; qs.lock = false; qs.neutral = false;
+    qs.running = true;
+    document.body.classList.add('qs-fullscreen');
+    document.getElementById('qsArea').innerHTML = `
+        <div class="qs-screen" id="qsScreen">
+            <div class="qs-top"><span id="qsTime">${QS_TIME}</span><span id="qsScore">✅ 0</span></div>
+            <div class="qs-word" id="qsWord">Preparate...</div>
+            <div class="qs-hint" id="qsHint">${qs.sensor ? 'Poné el teléfono en la frente...' : 'Sin sensor: usá los botones'}</div>
+            <div class="qs-btns">
+                <button class="mc-btn red" onclick="qsAnswer(false)">⬆️ Paso</button>
+                <button class="mc-btn green" onclick="qsAnswer(true)">⬇️ ¡Acerté!</button>
+            </div>
+            <button class="mc-btn gray qs-exit" onclick="qsStop(); qsMenu();">✖ Salir</button>
+        </div>`;
+    if (qs.sensor) {
+        window.addEventListener('devicemotion', qsMotion);
+        qs.listening = true;
+    }
+    // cuenta regresiva de 3 segundos para acomodar el teléfono
+    let pre = 3;
+    qs.lock = true;
+    document.getElementById('qsWord').textContent = pre;
+    const preT = setInterval(() => {
+        pre--;
+        if (!qs.running) { clearInterval(preT); return; }
+        if (pre > 0) { document.getElementById('qsWord').textContent = pre; return; }
+        clearInterval(preT);
+        qs.lock = false;
+        qs.neutral = false; // exige volver a la posición neutra antes de la primera acción
+        qsNextWord();
+        qs.timer = setInterval(qsTick, 1000);
+    }, 1000);
+}
+
+function qsNextWord() {
+    if (!qs.deck.length) qs.deck = [...QS_CATS[qs.cat].words].sort(() => Math.random() - 0.5);
+    qs.word = qs.deck.pop();
+    const w = document.getElementById('qsWord');
+    if (w) w.textContent = qs.word;
+    const h = document.getElementById('qsHint');
+    if (h && qs.sensor) h.textContent = '⬇️ acerté · ⬆️ paso';
+}
+
+function qsTick() {
+    qs.left--;
+    const t = document.getElementById('qsTime');
+    if (t) t.textContent = qs.left;
+    if (qs.left <= 0) qsEnd();
+}
+
+function qsMotion(e) {
+    if (!qs.running || qs.lock) return;
+    const g = e.accelerationIncludingGravity;
+    if (!g || g.z == null) return;
+    const z = g.z * qs.flipSign; // >0: pantalla mirando al techo, <0: pantalla mirando al piso
+    // Pantalla al techo (inclinado hacia abajo, cabeza agachada) = acierto; pantalla al piso (hacia arriba) = paso
+    if (Math.abs(z) < 3) { qs.neutral = true; return; }
+    if (!qs.neutral) return;
+    if (z > 5.5) qsAnswer(true);
+    else if (z < -5.5) qsAnswer(false);
+}
+
+function qsAnswer(ok) {
+    if (!qs.running || qs.lock || !qs.word) return;
+    qs.lock = true; qs.neutral = false;
+    if (ok) { qs.ok++; } else { qs.pass++; }
+    if (navigator.vibrate) navigator.vibrate(ok ? 120 : [60, 40, 60]);
+    const scr = document.getElementById('qsScreen');
+    const w = document.getElementById('qsWord');
+    scr.classList.add(ok ? 'qs-ok' : 'qs-pass');
+    w.textContent = ok ? '✅ ¡Correcto!' : '⏭️ Paso';
+    document.getElementById('qsScore').textContent = '✅ ' + qs.ok;
+    setTimeout(() => {
+        if (!qs.running) return;
+        scr.classList.remove('qs-ok', 'qs-pass');
+        qs.lock = false;
+        qsNextWord();
+    }, 900);
+}
+
+function qsStop() {
+    qs.running = false;
+    clearInterval(qs.timer); qs.timer = null;
+    if (qs.listening) { window.removeEventListener('devicemotion', qsMotion); qs.listening = false; }
+    document.body.classList.remove('qs-fullscreen');
+}
+
+function qsEnd() {
+    qsStop();
+    const coins = qs.ok * 20;
+    if (coins > 0) { player.coins += coins; saveData(); updateUI(); }
+    document.getElementById('qsArea').innerHTML = `
+        <div class="qs-box">
+            <h2>⏰ ¡Se acabó el tiempo!</h2>
+            <p class="qs-help" style="font-size:1.4rem;">✅ Aciertos: <b>${qs.ok}</b><br>⏭️ Pasadas: <b>${qs.pass}</b><br>🪙 Ganaste: <b>${coins}</b></p>
+            <button class="mc-btn orange" onclick="qsStart('${qs.cat}')">🔄 Jugar de nuevo</button>
+            <button class="mc-btn gray" style="margin-top:10px;" onclick="qsMenu()">📚 Cambiar categoría</button>
+        </div>`;
 }

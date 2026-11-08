@@ -131,6 +131,10 @@
                         <div style="font-size:2rem; margin-bottom:10px;">🚢</div>
                         Batalla Naval<br><br><small>¡Hundí su flota!</small>
                     </button>
+                    <button class="mc-btn blue big-btn" onclick="openQuienSoy()" style="background:linear-gradient(135deg,#7c3aed,#db2777); border-color:#5b21b6;">
+                        <div style="font-size:2rem; margin-bottom:10px;">🤔</div>
+                        ¿Quién soy?<br><br><small>¡Incliná el teléfono!</small>
+                    </button>
                 </div>
             </div>
 
@@ -204,6 +208,14 @@
                     <button class="mc-btn gray" style="width:auto;" onclick="showDashboard()">← Volver</button>
                 </div>
                 <div id="bnGameArea"></div>
+            </div>
+
+            <div id="view-quiensoy" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+                    <h3 style="margin:0;">🤔 ¿Quién soy?</h3>
+                    <button class="mc-btn gray" style="width:auto;" onclick="showDashboard()">← Volver</button>
+                </div>
+                <div id="qsArea"></div>
             </div>
         </main>
 

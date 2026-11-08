@@ -1971,3 +1971,18 @@ select:focus {
 .bn-cell.ship-crucero    { background: #0891b2; border-color: #0e7490; }
 .bn-cell.ship-destructor { background: #7c3aed; border-color: #6d28d9; }
 .bn-cell.ship-submarino  { background: #059669; border-color: #047857; }
+
+/* ¿Quién soy? */
+.qs-box { text-align:center; padding:10px; }
+.qs-help { font-size:1.05rem; line-height:1.5; margin-bottom:18px; }
+.qs-cats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+.qs-fullscreen .qs-screen { position:fixed; inset:0; z-index:9999; }
+.qs-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; background:linear-gradient(135deg,#7c3aed,#db2777); color:#fff; text-align:center; transition:background .15s; }
+.qs-screen.qs-ok { background:#16a34a; }
+.qs-screen.qs-pass { background:#dc2626; }
+.qs-top { position:absolute; top:14px; left:18px; right:18px; display:flex; justify-content:space-between; font-size:2rem; font-weight:bold; }
+.qs-word { font-size:clamp(2.2rem,12vw,5rem); font-weight:bold; line-height:1.1; word-break:break-word; text-shadow:2px 2px 0 rgba(0,0,0,.35); }
+.qs-hint { font-size:1.1rem; opacity:.9; }
+.qs-btns { display:flex; gap:12px; position:absolute; bottom:60px; }
+.qs-btns .mc-btn { width:auto; padding:10px 18px; }
+.qs-exit { position:absolute; bottom:12px; width:auto; padding:6px 14px; font-size:.8rem; }
