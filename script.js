@@ -2172,7 +2172,7 @@ const DEFAULT_SHOP = [
 
     { id: 'h3', name: 'Alex Face', type: 'head', color: 'img/alex-face.png', price: 150 },
     { id: 'h4', name: 'Cow Face', type: 'head', color: 'img/cow-face.png', price: 150 },
-    { id: 'h5', name: 'Creeper Face', type: 'head', color: 'img/creeper-face.png', price: 150 },
+    { id: 'h5', name: 'Creeper Face', type: 'head', color: 'img/Creeper-face.png', price: 150 },
     { id: 'h6', name: 'Dog Face', type: 'head', color: 'img/dog-face.png', price: 150 },
     { id: 'h7', name: 'Frog Face', type: 'head', color: 'img/frog-face.png', price: 150 },
     { id: 'h8', name: 'Fox Face', type: 'head', color: 'img/fox-face.png', price: 150 },
@@ -2232,6 +2232,10 @@ window.onload = function () {
     if (localStorage.getItem('eduDB')) {
         localDB = JSON.parse(localStorage.getItem('eduDB'));
         if (!localDB.beatChars) localDB.beatChars = {};
+        // La tienda guardada puede estar desactualizada: usar siempre los ítems
+        // por defecto actuales y conservar solo los creados por el admin (id 'c_...').
+        const customItems = (localDB.shopItems || []).filter(it => String(it.id).startsWith('c_'));
+        localDB.shopItems = DEFAULT_SHOP.concat(customItems);
     }
     // Apply admin BeatMaker customizations to BEATMAKER_THEMES
     Object.keys(localDB.beatChars).forEach(themeKey => {
