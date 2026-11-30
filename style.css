@@ -704,6 +704,21 @@ select:focus {
 /* =========================================================================
    MISC & FOOTER
    ========================================================================= */
+.last-update {
+  position: fixed;
+  left: 10px;
+  bottom: 8px;
+  z-index: 50;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 3px 8px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
 .footer-credit {
   text-align: center;
   color: var(--color-text-muted);
@@ -746,8 +761,28 @@ select:focus {
 
 @media (max-width: 768px) {
   .app-container {
-    grid-template-columns: 1fr;
     display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  body {
+    padding: 10px;
+  }
+
+  main.panel,
+  aside {
+    width: 100%;
+    min-width: 0;
+  }
+
+  main.panel {
+    padding: 16px;
+    order: 1;
+  }
+
+  aside {
+    order: 2;
   }
 
   header {
@@ -761,7 +796,8 @@ select:focus {
   }
 
   .subject-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .modal-box {
