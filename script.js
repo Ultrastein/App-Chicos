@@ -3486,7 +3486,7 @@ function renderShop() {
         const isImage = it.color && (it.color.includes('.') || it.color.startsWith('http'));
         let bg = isImage ? `background-image:url('${it.color}'); background-size:cover;` : `background:${it.color};`;
 
-        d.innerHTML = `<div style="width:40px;height:40px;${bg} margin:0 auto 10px;border:2px solid #000;"></div><b>${it.name}</b><br><small>${owned ? 'Tuyo' : it.price}</small>`;
+        d.innerHTML = `<div style="width:40px;height:40px;${bg} margin:0 auto 10px;border:2px solid #000;"></div><b>${it.name}</b><br><small>${owned ? 'Tuyo' : '🪙 ' + it.price}</small>`;
 
         d.onclick = () => {
             if (owned) {
